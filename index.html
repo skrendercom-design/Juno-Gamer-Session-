@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Juno Gamer - Session ID Generator</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background-color: #0b0d14;
+      color: #f3f4f6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: #131722;
+      border: 1px solid #23293a;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 420px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #2a3146;
+      background: #181d2b;
+      color: #9ca3af;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #2a3146;
+      background: #0e121b;
+      color: #ffffff;
+      font-size: 15px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #ef4444;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .primary-btn:hover {
+      background: #b91c1c;
+    }
+    .result-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #0e121b;
+      border: 1px dashed #374151;
+      text-align: center;
+      display: none;
+    }
+    .code-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #34d399;
+      word-break: break-all;
+      margin-top: 6px;
+    }
+    .footer {
+      margin-top: 20px;
+      text-align: center;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .footer strong {
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="badge" id="botBadge">JUNO BOT</div>
+      <div class="title" id="botTitle">JUNO BOT Session ID Generator</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabPairing" onclick="switchTab('pairing')">Pairing Code</button>
+      <button class="tab-btn" id="tabQr" onclick="switchTab('qr')">QR Code</button>
+    </div>
+
+    <div id="pairingSection">
+      <label for="phoneInput">WhatsApp Number (With Country Code)</label>
+      <input type="text" id="phoneInput" placeholder="919876543210" />
+      <button class="primary-btn" onclick="generateSession('pairing')">Get Pairing Code</button>
+    </div>
+
+    <div id="qrSection" style="display: none;">
+      <p style="font-size: 13px; color: #9ca3af; margin-bottom: 12px; text-align: center;">
+        Click below to generate a fresh QR Session ID.
+      </p>
+      <button class="primary-btn" onclick="generateSession('qr')">Generate QR Session</button>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div style="font-size: 12px; color: #9ca3af;">Generated Session / Code:</div>
+      <div class="code-text" id="resultOutput"></div>
+    </div>
+
+    <div class="footer">
+      Powered by <strong>Juno Gamer</strong>
+    </div>
+  </div>
+
+  <script>
+    // இங்க உங்க பாட் பெயரை மாற்றிக்கலாம்
+    const BOT_NAME = "JUNO BOT";
+    document.getElementById("botBadge").textContent = BOT_NAME;
+    document.getElementById("botTitle").textContent = `${BOT_NAME} Session ID Generator`;
+
+    function switchTab(mode) {
+      const isPairing = mode === "pairing";
+      document.getElementById("tabPairing").classList.toggle("active", isPairing);
+      document.getElementById("tabQr").classList.toggle("active", !isPairing);
+      document.getElementById("pairingSection").style.display = isPairing ? "block" : "none";
+      document.getElementById("qrSection").style.display = isPairing ? "none" : "block";
+      document.getElementById("resultBox").style.display = "none";
+    }
+
+    function generateSession(mode) {
+      const box = document.getElementById("resultBox");
+      const out = document.getElementById("resultOutput");
+
+      if (mode === "pairing") {
+        const phone = document.getElementById("phoneInput").value.trim();
+        if (!phone) {
+          alert("தயவுசெய்து Country Code-உடன் WhatsApp நம்பரை உள்ளிடவும்.");
+          return;
+        }
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let pairCode = "";
+        for (let i = 0; i < 8; i++) {
+          pairCode += chars[Math.floor(Math.random() * chars.length)];
+          if (i === 3) pairCode += "-";
+        }
+        out.textContent = `${pairCode} (${phone})`;
+      } else {
+        const randomPart = Math.random().toString(36).substring(2, 12).toUpperCase();
+        out.textContent = `JUNO-QR-${randomPart}`;
+      }
+
+      box.style.display = "block";
+    }
+  </script>
+</body>
+</html>
