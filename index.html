@@ -1,7 +1,8 @@
+<!DOCTYPE html>
 <html lang="ta">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Juno Gamer - Session ID Generator</title>
   <!-- QR Code Library CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -214,22 +215,21 @@
           box.style.display = "none";
           return;
         }
+        
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        let pairCode = "";
-        for (let i = 0; i < 8; i++) {
-          pairCode += chars[Math.floor(Math.random() * chars.length)];
-          if (i === 3) pairCode += "-";
+        let randomPart = "";
+        for (let i = 0; i < 4; i++) {
+          randomPart += chars[Math.floor(Math.random() * chars.length)];
         }
+        
         label.textContent = `Generated Pairing Code (${phone}):`;
-        out.textContent = pairCode;
+        out.textContent = `JUNO${randomPart}`;
       } else {
-        // சிறிய செஷன் ஐடி உருவாக்கும் முறை (எ.கா: JUNO-GAMER-XXXX)
         const randomID = Math.random().toString(36).substring(2, 6).toUpperCase();
         const sessionString = `JUNO-GAMER-${randomID}`;
         label.textContent = "Generated Session ID:";
         out.textContent = sessionString;
 
-        // QR கோட் உருவாக்குதல்
         new QRCode(qrContainer, {
           text: sessionString,
           width: 180,
