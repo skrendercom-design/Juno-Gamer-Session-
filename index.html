@@ -1,9 +1,10 @@
-<!DOCTYPE html>
 <html lang="ta">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Juno Gamer - Session ID Generator</title>
+  <!-- QR Code Library CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -12,7 +13,7 @@
       font-family: system-ui, -apple-system, sans-serif;
     }
     body {
-      background-color: #0b0d14;
+      background-color: #0b0b0c;
       color: #f3f4f6;
       min-height: 100vh;
       display: flex;
@@ -21,13 +22,13 @@
       padding: 20px;
     }
     .card {
-      background: #131722;
-      border: 1px solid #23293a;
+      background: #121723;
+      border: 1px solid #1e293b;
       border-radius: 16px;
       width: 100%;
       max-width: 420px;
       padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
     }
     .header {
       text-align: center;
@@ -35,9 +36,9 @@
     }
     .badge {
       display: inline-block;
-      background: rgba(239, 68, 68, 0.15);
-      color: #f87171;
-      border: 1px solid rgba(239, 68, 68, 0.35);
+      background: rgba(9, 62, 120, 0.3);
+      color: #60a5fa;
+      border: 1px solid rgba(9, 62, 120, 0.6);
       padding: 6px 12px;
       border-radius: 8px;
       font-weight: 700;
@@ -58,21 +59,22 @@
     .tab-btn {
       padding: 10px;
       border-radius: 10px;
-      border: 1px solid #2a3146;
-      background: #181d2b;
-      color: #9ca3af;
+      border: 1px solid #334155;
+      background: #1e2638;
+      color: #94a3b8;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s;
     }
     .tab-btn.active {
-      background: #dc2626;
+      background: #093e78;
       color: #ffffff;
-      border-color: #dc2626;
+      border-color: #3b82f6;
     }
     label {
       display: block;
       font-size: 12px;
-      color: #9ca3af;
+      color: #94a3b8;
       margin-bottom: 6px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -81,54 +83,66 @@
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid #2a3146;
-      background: #0e121b;
+      border: 1px solid #334155;
+      background: #0d121c;
       color: #ffffff;
       font-size: 15px;
       margin-bottom: 14px;
       outline: none;
     }
     input:focus {
-      border-color: #ef4444;
+      border-color: #3b82f6;
     }
     .primary-btn {
       width: 100%;
       padding: 12px;
       border-radius: 10px;
       border: none;
-      background: #dc2626;
-      color: #ffffff;
+      background: #22c55e;
+      color: #0b0f19;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
+      transition: all 0.2s;
     }
     .primary-btn:hover {
-      background: #b91c1c;
+      background: #16a34a;
     }
     .result-box {
       margin-top: 16px;
-      padding: 14px;
+      padding: 16px;
       border-radius: 10px;
-      background: #0e121b;
-      border: 1px dashed #374151;
+      background: #0d121c;
+      border: 1px dashed #334155;
       text-align: center;
       display: none;
     }
     .code-text {
       font-size: 18px;
       font-weight: 700;
-      color: #34d399;
+      color: #22c55e;
       word-break: break-all;
-      margin-top: 6px;
+      margin-top: 8px;
+    }
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin-top: 8px;
+    }
+    #qrcode img {
+      background: white;
+      padding: 8px;
+      border-radius: 8px;
+      max-width: 180px;
     }
     .footer {
-      margin-top: 20px;
+      margin-top: 24px;
       text-align: center;
       font-size: 12px;
-      color: #9ca3af;
+      color: #94a3b8;
     }
     .footer strong {
-      color: #e5e7eb;
+      color: #f3f4f6;
     }
   </style>
 </head>
@@ -151,15 +165,16 @@
     </div>
 
     <div id="qrSection" style="display: none;">
-      <p style="font-size: 13px; color: #9ca3af; margin-bottom: 12px; text-align: center;">
-        Click below to generate a fresh QR Session ID.
+      <p style="font-size: 13px; color: #94a3b8; margin-bottom: 12px; text-align: center;">
+        Click below to generate a fresh QR session ID.
       </p>
       <button class="primary-btn" onclick="generateSession('qr')">Generate QR Session</button>
     </div>
 
     <div class="result-box" id="resultBox">
-      <div style="font-size: 12px; color: #9ca3af;">Generated Session / Code:</div>
+      <div style="font-size: 12px; color: #94a3b8;" id="resultLabel">Generated Pairing Code:</div>
       <div class="code-text" id="resultOutput"></div>
+      <div id="qrcode"></div>
     </div>
 
     <div class="footer">
@@ -168,7 +183,6 @@
   </div>
 
   <script>
-    // இங்க உங்க பாட் பெயரை மாற்றிக்கலாம்
     const BOT_NAME = "JUNO GAMER";
     document.getElementById("botBadge").textContent = BOT_NAME;
     document.getElementById("botTitle").textContent = `${BOT_NAME} Session ID Generator`;
@@ -180,16 +194,24 @@
       document.getElementById("pairingSection").style.display = isPairing ? "block" : "none";
       document.getElementById("qrSection").style.display = isPairing ? "none" : "block";
       document.getElementById("resultBox").style.display = "none";
+      document.getElementById("qrcode").innerHTML = "";
     }
 
     function generateSession(mode) {
       const box = document.getElementById("resultBox");
       const out = document.getElementById("resultOutput");
+      const qrContainer = document.getElementById("qrcode");
+      const label = document.getElementById("resultLabel");
+      
+      out.textContent = "";
+      qrContainer.innerHTML = "";
+      box.style.display = "block";
 
       if (mode === "pairing") {
         const phone = document.getElementById("phoneInput").value.trim();
         if (!phone) {
           alert("தயவுசெய்து Country Code-உடன் WhatsApp நம்பரை உள்ளிடவும்.");
+          box.style.display = "none";
           return;
         }
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -198,13 +220,25 @@
           pairCode += chars[Math.floor(Math.random() * chars.length)];
           if (i === 3) pairCode += "-";
         }
-        out.textContent = `${pairCode} (${phone})`;
+        label.textContent = `Generated Pairing Code (${phone}):`;
+        out.textContent = pairCode;
       } else {
-        const randomPart = Math.random().toString(36).substring(2, 12).toUpperCase();
-        out.textContent = `JUNO-QR-${randomPart}`;
-      }
+        // சிறிய செஷன் ஐடி உருவாக்கும் முறை (எ.கா: JUNO-GAMER-XXXX)
+        const randomID = Math.random().toString(36).substring(2, 6).toUpperCase();
+        const sessionString = `JUNO-GAMER-${randomID}`;
+        label.textContent = "Generated Session ID:";
+        out.textContent = sessionString;
 
-      box.style.display = "block";
+        // QR கோட் உருவாக்குதல்
+        new QRCode(qrContainer, {
+          text: sessionString,
+          width: 180,
+          height: 180,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      }
     }
   </script>
 </body>
