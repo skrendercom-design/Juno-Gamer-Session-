@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="ta">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Juno Gamer - Session ID Generator</title>
   <!-- QR Code Library CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
@@ -211,7 +210,7 @@
       if (mode === "pairing") {
         const phone = document.getElementById("phoneInput").value.trim();
         if (!phone) {
-          alert("தயவுசெய்து Country Code-உடன் WhatsApp நம்பரை உள்ளிடவும்.");
+          alert("Please enter a valid WhatsApp number with country code.");
           box.style.display = "none";
           return;
         }
@@ -225,8 +224,7 @@
         label.textContent = `Generated Pairing Code (${phone}):`;
         out.textContent = `JUNO${randomPart}`;
       } else {
-        const randomID = Math.random().toString(36).substring(2, 6).toUpperCase();
-        const sessionString = `JUNO-GAMER-${randomID}`;
+        const sessionString = "JUNO-GAMER";
         label.textContent = "Generated Session ID:";
         out.textContent = sessionString;
 
