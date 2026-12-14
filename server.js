@@ -7,7 +7,7 @@ const PORT = process.env.PORT || 10000;
 app.use(express.json());
 
 async function startBot() {
-    const { state, saveCreds = await useMultiFileAuthState('auth_info');
+    const { state, saveCreds } = await useMultiFileAuthState('auth_info');
     const sock = makeWASocket({
         logger: require('pino')({ level: 'silent' }),
         printQRInTerminal: false,
@@ -43,8 +43,8 @@ async function startBot() {
             res.status(500).json({ error: 'Failed to generate code' });
         }
     });
-}
 
+}
 startBot();
 
 app.listen(PORT, '0.0.0.0', () => {
